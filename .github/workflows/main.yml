@@ -29,7 +29,7 @@ concurrency:
 jobs:
   build:
     name: 
-    runs-on: macos-15
+    runs-on: macos-15-intel
     permissions:
       contents: write
 
@@ -57,7 +57,15 @@ jobs:
           fi
 
       - name: Install Dependencies
-        run: brew install make ldid
+        run: |
+          # Install make the normal way
+          brew install make
+          
+          # Install ldid without relying on broken Homebrew bottles
+          curl -L -o ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_macosx_x86_64
+          chmod +x ldid
+          sudo mv ldid /usr/local/bin/ldid
+          ldid 2>&1 | head -n 1 || true
 
       - name: Set PATH environment variable
         run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
